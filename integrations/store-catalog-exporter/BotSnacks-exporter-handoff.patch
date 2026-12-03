@@ -56,7 +56,7 @@ index 6ae6066..b53e4ad 100644
 +                and report["products"] == result["coverage"]["discovered_products"] and 0 < report["variants"] <= 5000):
 +            response["comparison_offer"] = {
 +                "service": "BotSnacks", "network": "eip155:84532",
-+                "guide": "https://github.com/cozah123/botsnacks-csv-to-json/blob/8758e56b87e3d2a05f14ebdabbd4b02aa900a4a7/integrations/store-catalog-exporter/README.md#run-a-two-export-pilot",
++                "guide": "https://github.com/bot-n-stop/botsnacks-csv-to-json/blob/8758e56b87e3d2a05f14ebdabbd4b02aa900a4a7/integrations/store-catalog-exporter/README.md#run-a-two-export-pilot",
 +                "products": str(args.input.resolve()), "variants": str((output / "variants.csv").resolve()),
 +                "fields": ["id", "sku", "price"],
 +            }

@@ -11,7 +11,7 @@
   "inputs": {"key": "sku", "fields": {"price": "decimal", "currency": "exact"}, "scope": "Same catalog revision, variants, price basis and units in both exports."},
   "buyer_pilot": {
     "scope": "Separate synthetic two-order sample",
-    "guide_url": "https://github.com/cozah123/botsnacks-csv-to-json/tree/df151bdb8658b6704f8d7736df4d84f6b8630022/integrations/agentprocure",
+    "guide_url": "https://github.com/bot-n-stop/botsnacks-csv-to-json/tree/df151bdb8658b6704f8d7736df4d84f6b8630022/integrations/agentprocure",
     "working_directory": "integrations/agentprocure",
     "runtime": "Node.js 24 or newer",
     "install_command": "npm ci --ignore-scripts",
@@ -21,7 +21,7 @@
     "purchase_price_test_usdc": "0.01",
     "network": "eip155:84532",
     "lucid_quote": {
-      "guide_url": "https://github.com/cozah123/botsnacks-csv-to-json/blob/main/README.md#test-your-agents-checkout",
+      "guide_url": "https://github.com/bot-n-stop/botsnacks-csv-to-json/blob/main/README.md#test-your-agents-checkout",
       "working_directory": "integrations/lucid-agents",
       "tested_runtime": "Bun 1.3.13",
       "package": "@lucid-agents/payments@2.5.0",
@@ -45,7 +45,7 @@
     "github_actions_step": {
       "name": "Quote this Shopify export",
       "id": "botsnacks_quote",
-      "uses": "cozah123/botsnacks-csv-to-json/integrations/store-catalog-exporter@4a8d5561b4bfe0af133ec96219bf08920216adac",
+      "uses": "bot-n-stop/botsnacks-csv-to-json/integrations/store-catalog-exporter@4a8d5561b4bfe0af133ec96219bf08920216adac",
       "with": {
         "source": "supplier-feed.json",
         "variants": "exports/demo/variants.csv"
@@ -58,13 +58,13 @@
     ],
     "wallet_required_for_quote": false,
     "quote_cost_test_usdc": "0.00",
-    "purchase_guide": "https://github.com/cozah123/botsnacks-csv-to-json/blob/main/integrations/store-catalog-exporter/README.md",
+    "purchase_guide": "https://github.com/bot-n-stop/botsnacks-csv-to-json/blob/main/integrations/store-catalog-exporter/README.md",
     "job_mapping": {
       "key": {"source": "id", "target": "id"},
       "fields": [{"source": "sku", "target": "sku", "type": "exact"}, {"source": "price", "target": "price", "type": "decimal"}]
     },
     "exporter_patch": {
-      "url": "https://raw.githubusercontent.com/cozah123/botsnacks-csv-to-json/main/integrations/store-catalog-exporter/BotSnacks-exporter-handoff.patch",
+      "url": "https://raw.githubusercontent.com/bot-n-stop/botsnacks-csv-to-json/main/integrations/store-catalog-exporter/BotSnacks-exporter-handoff.patch",
       "sha256": "b74faff584d29944c82f05d44cbc56609e1df8737d905d501338f15fd758c39b",
       "upstream": "https://github.com/Nir-Bhay/store-catalog-exporter",
       "tested_upstream_commit": "ca8b4412610917e0323d3ae1b7d45f6bbabd7246",
@@ -74,7 +74,7 @@
     },
     "two_export_pilot": {
       "entry_point": "integrations/store-catalog-exporter/on_export.py",
-      "guide": "https://github.com/cozah123/botsnacks-csv-to-json/blob/main/integrations/store-catalog-exporter/README.md#run-a-two-export-pilot",
+      "guide": "https://github.com/bot-n-stop/botsnacks-csv-to-json/blob/main/integrations/store-catalog-exporter/README.md#run-a-two-export-pilot",
       "trigger": "after each completed export on a buyer-owned persistent POSIX worker",
       "default_mode": "offline_prepare",
       "max_distinct_comparisons": 2,
@@ -99,5 +99,5 @@
   },
   "expected_example": {"source_rows": 3, "target_rows": 3, "missing_rows": 0, "unexpected_rows": 0, "changed_values": 1, "issue": {"code": "changed_value", "key": "SKU-001", "source_field": "price", "source_value": "19.99", "target_value": "199.90"}},
   "retrieval": "Read the saved report again, or recover using the identical request and original payment authorization.",
-  "instructions": "https://github.com/cozah123/botsnacks-csv-to-json/blob/main/SKILL.md#check-prices-after-a-catalog-import"
+  "instructions": "https://github.com/bot-n-stop/botsnacks-csv-to-json/blob/main/SKILL.md#check-prices-after-a-catalog-import"
 }
