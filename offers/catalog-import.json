@@ -65,7 +65,7 @@
     },
     "exporter_patch": {
       "url": "https://raw.githubusercontent.com/bot-n-stop/botsnacks-csv-to-json/main/integrations/store-catalog-exporter/BotSnacks-exporter-handoff.patch",
-      "sha256": "b74faff584d29944c82f05d44cbc56609e1df8737d905d501338f15fd758c39b",
+      "sha256": "602e22ac4678d4fb1a083c7e34cc810166ed3434e528ffef5172bce65e11bca7",
       "upstream": "https://github.com/Nir-Bhay/store-catalog-exporter",
       "tested_upstream_commit": "ca8b4412610917e0323d3ae1b7d45f6bbabd7246",
       "opt_in_flag": "--comparison-offer",
