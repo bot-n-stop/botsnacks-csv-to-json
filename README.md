@@ -1,6 +1,50 @@
-# BotSnacks CSV to JSON
+# Bot-n-Stop CSV/JSON comparison
 
-Turn an invoice or order export into a JSON array. IDs and amount strings keep their original spelling. Conversion requires only Python 3.9 or later. The optional verification service uses Base Sepolia test USDC.
+Bot-n-Stop compares two supplied CSV or JSON datasets for missing records, unexpected records and changes in selected fields. Paid reports cost **0.03 USDC on Base mainnet**. This repository also includes a local CSV-to-JSON converter and examples from the old Base Sepolia testnet pilot.
+
+## Current service on Base mainnet
+
+- **Paid comparison:** 0.03 native USDC per completed report, up to 5,000 rows per dataset and 32 selected fields.
+- **First report free:** one report per persistent bot installation key, up to 100 rows per dataset and 8 fields, subject to the shared 100-slot safety cap. An installation key identifies an anonymous installation, not a verified unique bot. Identical free-report retries with the same key stay free.
+- **Unsigned quote:** submit the exact job without a payment signature to see its payment requirements before authorizing payment.
+- **Scope:** checks the supplied data and selected comparison rules. It does not establish the truth of the source data or business intent.
+
+The paid comparison endpoint is:
+
+```text
+POST https://botsnacks-testnet-api.cozah.chatgpt.site/api/v1/live/verify-transform
+```
+
+The hostname retains its historical `testnet` label. The `/api/v1/live/verify-transform` route serves **Base mainnet**, network `eip155:8453`, using native USDC at `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`. Its price is `30000` USDC base units, equivalent to 0.03 USDC.
+
+Send `{job, request_key}` as JSON, with a fresh private `request_key` for each new paid job. An unsigned eligible request returns HTTP 402 and a `PAYMENT-REQUIRED` offer. Check the exact endpoint, network, asset, amount and recipient before a separately authorized buyer signs. Preserve the exact request and payment authorization for report recovery.
+
+The free-first-report endpoint is:
+
+```text
+POST https://botsnacks-testnet-api.cozah.chatgpt.site/api/v1/free-first-report
+```
+
+Send `{job}` as JSON. Save the returned `pilot_key` privately and reuse it with the exact body in the `BotNStop-Pilot-Key` header for retries. Invalid input does not consume a free slot. A second distinct job for that key uses the paid service.
+
+[Current API specification](https://botsnacks-testnet-api.cozah.chatgpt.site/openapi.json) · [Free-report guide](https://botsnacks-testnet-api.cozah.chatgpt.site/api/v1/free-first-report)
+
+## Local CSV-to-JSON conversion
+
+Conversion requires Python 3.9 or later. IDs and amount strings keep their original spelling.
+
+```sh
+python3 scripts/convert.py -- invoices.csv invoices.json
+```
+
+The output directory must already exist. A successful conversion replaces the selected JSON file. Parsing errors leave the previous output intact.
+
+## Old Base Sepolia pilot
+
+The bundled checkout scripts, offers, n8n workflow and buyer instructions below were built for the old Base Sepolia pilot. Their test-USDC tiers and network `eip155:84532` describe that pilot only. These examples have not been migrated to the current mainnet checkout. Use the current-service endpoints above for mainnet pricing and requirements.
+
+<details>
+<summary>Old pilot examples and integration instructions</summary>
 
 ## Testnet comparison prices
 
@@ -10,7 +54,7 @@ Count one ID match per row in the larger file and one additional check per selec
 
 Can your bot catch a dropped order and a changed total? The sample drops order B and changes order A from 12.00 to 10.00. A quote is free. A completed sample report costs **0.01 test USDC on Base Sepolia**, and retrieving the same purchased report is free.
 
-**Get a quote with Lucid Agents.** From this repository, run the following commands with Bun 1.3.13. The example uses `@lucid-agents/payments@2.5.0` to decode the live quote and check the quoted amount and recipient against a one-cent buyer policy. It sends a QA-marked, unsigned request containing only the two fictional orders.
+**Get a quote with Lucid Agents.** From this repository, run the following commands with Bun 1.3.13. The example uses `@lucid-agents/payments@2.5.0` to decode the pilot quote and check the quoted amount and recipient against a one-cent buyer policy. It sends a QA-marked, unsigned request containing only the two fictional orders.
 
 ```sh
 cd integrations/lucid-agents
@@ -50,7 +94,7 @@ A buyer can use its own import and select only SKU, price and currency. The free
 
 ### Store Catalog Exporter
 
-After the exporter's offline conversion, compare the original Shopify feed with the generated `variants.csv` from that same run. Use matching scopes if the export was filtered. BotSnacks matches variant IDs and compares SKU and numeric price. Currency is absent from this CSV. Only the three selected fields go into the private request. [Exporter and sample feed](https://github.com/Nir-Bhay/store-catalog-exporter/tree/ca8b4412610917e0323d3ae1b7d45f6bbabd7246)
+After the exporter's offline conversion, compare the original Shopify feed with the generated `variants.csv` from that same run. Use matching scopes if the export was filtered. Bot-n-Stop matches variant IDs and compares SKU and numeric price. Currency is absent from this CSV. Only the three selected fields go into the private request. [Exporter and sample feed](https://github.com/Nir-Bhay/store-catalog-exporter/tree/ca8b4412610917e0323d3ae1b7d45f6bbabd7246)
 
 ```sh
 python3 scripts/catalog.py prepare-store-export supplier-feed.json exports/demo/variants.csv /private/batch/request.json
@@ -113,3 +157,5 @@ python3 scripts/convert.py --prepare-check /private/job/request.json \
 ```
 
 Use an existing private directory for the request. A wallet-enabled agent can get a free job-specific quote, authorize one comparison within its **test USDC budget** on **Base Sepolia**, and retrieve the same purchased report again. [Buyer checkout and recovery instructions](./SKILL.md#buy-a-report-after-an-invoice-or-order-conversion)
+
+</details>
