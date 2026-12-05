@@ -1,0 +1,73 @@
+name: Publish Bot-n-Stop MCP listing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bot-n-stop-registry-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'bot-n-stop/botsnacks-csv-to-json' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Read approved listing
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Require the exact approved listing
+        run: |
+          set -euo pipefail
+          echo 'de97ddddc74a35d96fb81d7e9947884e0ab8ccff2aa52c619daf5565d332ce01  server.json' | sha256sum --check --strict
+
+      - name: Install pinned publisher
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --location --silent --show-error --max-time 120 \
+            https://github.com/modelcontextprotocol/registry/releases/download/v1.8.1/mcp-publisher_linux_amd64.tar.gz \
+            --output publisher.tar.gz
+          echo 'a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc  publisher.tar.gz' | sha256sum --check --strict
+          tar -xzf publisher.tar.gz mcp-publisher
+          chmod +x mcp-publisher
+          ./mcp-publisher validate --file "$GITHUB_WORKSPACE/server.json"
+
+      - name: Publish this listing using GitHub identity
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          ./mcp-publisher login github-oidc --registry https://registry.modelcontextprotocol.io
+          ./mcp-publisher publish "$GITHUB_WORKSPACE/server.json"
+
+      - name: Verify public listing and print link
+        run: |
+          set -euo pipefail
+          url='https://registry.modelcontextprotocol.io/v0.1/servers/io.github.bot-n-stop%2Fcsv-json-comparison-check/versions/1.0.0'
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error --max-time 30 "$url" --output "$RUNNER_TEMP/listing.json" &&
+              jq --exit-status --slurpfile expected server.json \
+                '(.server | del(."$schema")) == ($expected[0] | del(."$schema"))' \
+                "$RUNNER_TEMP/listing.json"; then
+              printf 'Verified approved Bot-n-Stop listing: %s\n' "$url"
+              printf 'Verified approved listing: [Bot-n-Stop](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo 'Publication may have succeeded, but public readback was not verified. Check the Registry before rerunning.' >&2
+          exit 1
