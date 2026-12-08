@@ -29,6 +29,42 @@ Send `{job}` as JSON. Save the returned `pilot_key` privately and reuse it with 
 
 [Current API specification](https://botsnacks-testnet-api.cozah.chatgpt.site/openapi.json) · [Free-report guide](https://botsnacks-testnet-api.cozah.chatgpt.site/api/v1/free-first-report)
 
+## Connect through MCP
+
+Use an MCP client that supports remote **Streamable HTTP** servers. Add a server named `bot-n-stop` with this URL:
+
+```text
+https://bot-n-stop-mcp.botnstop.workers.dev/mcp
+```
+
+No account, API key or sign-in is required to connect, initialize or list tools. In clients using an `mcpServers` JSON configuration, the URL entry is:
+
+```json
+{
+  "mcpServers": {
+    "bot-n-stop": {
+      "url": "https://bot-n-stop-mcp.botnstop.workers.dev/mcp"
+    }
+  }
+}
+```
+
+Choose Streamable HTTP if your client asks for a transport. Configuration file locations and additional transport fields depend on the client.
+
+The server exposes three tools:
+
+| Tool | How to use it | Cost |
+| --- | --- | --- |
+| `check_input` | Set `request_body` to a string containing the job JSON itself. Checks input without claiming a report. | Free |
+| `free_report` | Set `request_body` to a JSON string containing `{job}` and supply a persistent `retry_key` of 64 lowercase hexadecimal characters. Keep the same key across restarts and reinstalls. | First report per bot key while shared quota lasts; up to 100 rows per dataset and 8 fields. No paid fallback. |
+| `compare` | Set `request_body` to a JSON string containing `{job, request_key}`. Call without payment fields first to inspect the HTTP 402 offer. | 0.03 native USDC on Base mainnet per completed report; up to 5,000 rows per dataset and 32 fields. |
+
+A job supplies the source and target datasets, record ID keys and selected field comparisons. See the [agent guide](https://bot-n-shop.netlify.app/agents/) and [API specification](https://botsnacks-testnet-api.cozah.chatgpt.site/openapi.json) for the job format and examples. Use `check_input` before requesting a report.
+
+For a paid comparison, inspect the endpoint, Base network, native USDC asset, recipient and amount in the unsigned offer. Only after the buyer separately authorizes payment, call `compare` with the identical `request_body`, the buyer's `payment_signature` and `payment_authorized: true`. The server does not sign or pay automatically. HTTP status and x402 headers are returned in the result's `_meta`. Preserve the exact body, request key and original payment authorization: an identical retry within 24 hours of confirmed payment retrieves the same report without a second charge.
+
+The hosted service performs the comparison; this public repository provides documentation, registry metadata and local examples. Private service implementation and credentials are not needed to connect.
+
 ## Local CSV-to-JSON conversion
 
 Conversion requires Python 3.9 or later. IDs and amount strings keep their original spelling.
