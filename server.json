@@ -3,11 +3,15 @@
   "name": "io.github.bot-n-stop/csv-json-comparison-check",
   "title": "Bot-n-Stop",
   "description": "Compare CSV/JSON datasets for missing records and changed values. Free check and first report.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://bot-n-stop-mcp.botnstop.workers.dev/mcp"
     }
-  ]
+  ],
+  "repository": {
+    "url": "https://github.com/bot-n-stop/botsnacks-csv-to-json",
+    "source": "github"
+  }
 }
