@@ -33,7 +33,7 @@ jobs:
       - name: Require the exact approved listing
         run: |
           set -euo pipefail
-          echo 'de97ddddc74a35d96fb81d7e9947884e0ab8ccff2aa52c619daf5565d332ce01  server.json' | sha256sum --check --strict
+          echo 'd8a44082254a0a0d1df2a2cb5642a077efbf07b293857c1bcddb092ac6168c28  server.json' | sha256sum --check --strict
 
       - name: Install pinned publisher
         run: |
@@ -57,7 +57,7 @@ jobs:
       - name: Verify public listing and print link
         run: |
           set -euo pipefail
-          url='https://registry.modelcontextprotocol.io/v0.1/servers/io.github.bot-n-stop%2Fcsv-json-comparison-check/versions/1.0.0'
+          url='https://registry.modelcontextprotocol.io/v0.1/servers/io.github.bot-n-stop%2Fcsv-json-comparison-check/versions/1.0.1'
           for attempt in 1 2 3 4 5; do
             if curl --fail --silent --show-error --max-time 30 "$url" --output "$RUNNER_TEMP/listing.json" &&
               jq --exit-status --slurpfile expected server.json \
