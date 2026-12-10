@@ -1,4 +1,31 @@
-# Check a completed Shopify export
+# Archived Base Sepolia integration
+
+These instructions preserve the old testnet pilot. They are not the current Base mainnet service instructions; see the [main README](../../README.md) for the live service.
+
+## Store Catalog Exporter example
+
+After the exporter's offline conversion, compare the original Shopify feed with the generated `variants.csv` from that same run. Use matching scopes if the export was filtered. Bot-n-Stop matches variant IDs and compares SKU and numeric price. Currency is absent from this CSV. Only the three selected fields go into the private request. [Exporter and sample feed](https://github.com/Nir-Bhay/store-catalog-exporter/tree/ca8b4412610917e0323d3ae1b7d45f6bbabd7246)
+
+```sh
+python3 scripts/catalog.py prepare-store-export supplier-feed.json exports/demo/variants.csv /private/batch/request.json
+```
+
+An operator who permits sharing those fields can run `python3 scripts/catalog.py quote /private/batch/request.json` for the exact testnet price. A separately authorized buyer can use the same request to purchase and retrieve the report. [Buyer instructions](../../SKILL.md#javascript-buyer)
+
+For two successive exports on a persistent worker, use the [two-export pilot](#run-a-two-export-pilot). It honors the buyer’s wallet policy and recovers duplicate arrivals from local state.
+
+For an existing GitHub Actions export job, an operator can add this step immediately after generating the CSV. Adding the step authorizes sending the selected fields for a free quote on each run. It exposes `price_test_usdc` and a private `request_path` to later steps on the same runner. Keep that file out of logs, caches and artifacts.
+
+```yaml
+- name: Quote the completed catalog export
+  id: catalog_quote
+  uses: bot-n-stop/botsnacks-csv-to-json/integrations/store-catalog-exporter@main
+  with:
+    source: supplier-feed.json
+    variants: exports/demo/variants.csv
+```
+
+## Check a completed Shopify export
 
 Use the original Shopify products JSON and variants.csv from the **same export**. Prepare only variant ID, SKU and price. Each variant is matched by ID so a changed SKU can be detected. Work in a private batch directory and reuse the same request on retry. The existing GitHub Action outputs its private request path and exact quoted price.
 
