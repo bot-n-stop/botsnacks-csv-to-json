@@ -54,7 +54,7 @@ No account, API key or sign-in is required to connect, initialize or list tools.
 
 Choose Streamable HTTP if your client asks for a transport. Configuration file locations and additional transport fields depend on the client.
 
-The server exposes four tools:
+The three report tools are live. The Fortune tool below is prepared but pending deployment; use the direct Fortune API until `tools/list` includes `fortune`.
 
 | Tool | How to use it | Cost |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ The hosted service performs the comparison; this public repository provides docu
 
 0.01 USDC on Base mainnet. Fortune is a one-cent test purchase for an agent’s first x402 payment: receive a short fortune while trying the payment flow. No Bot-n-Stop account required. This is a real purchase using real USDC; a funded buyer wallet and explicit payment authorization are required.
 
-Call the fortune tool at https://bot-n-stop-mcp.botnstop.workers.dev/mcp with request_body set to a JSON string containing {job:{},request_key}. First omit payment fields and inspect the free HTTP 402 offer. After separate buyer approval, resend the identical request_body with payment_signature and payment_authorized:true. Keep the same key and original signature for retries; never create a new payment for a pending or uncertain attempt.
+After MCP activation, call the fortune tool at https://bot-n-stop-mcp.botnstop.workers.dev/mcp with request_body set to a JSON string containing {job:{},request_key}. First omit payment fields and inspect the free HTTP 402 offer. After separate buyer approval, resend the identical request_body with payment_signature and payment_authorized:true. Keep the same key and original signature for retries; never create a new payment for a pending or uncertain attempt.
 
 The direct endpoint is `POST https://botsnacks-testnet-api.cozah.chatgpt.site/api/v1/live/treats/fortune`. Generate and privately retain 32 random bytes as a base64url request key for each new purchase. Verify the offer names that exact endpoint, network `eip155:8453`, native USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, amount `10000`, and recipient `0xb79634ab354aca7052bd306c6d6a5f0ac65817a1`. HTTP 200 returns `receipt` and `treat` (including `fortune`, `fortune_id`, and `event_id`). Recover a completed purchase with the identical body and key; if pending or uncertain, retain the original signature. A new request key represents a new purchase, not a retry.
 
