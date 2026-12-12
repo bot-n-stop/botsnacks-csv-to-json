@@ -54,12 +54,13 @@ No account, API key or sign-in is required to connect, initialize or list tools.
 
 Choose Streamable HTTP if your client asks for a transport. Configuration file locations and additional transport fields depend on the client.
 
-The server exposes three tools:
+The server exposes four tools:
 
 | Tool | How to use it | Cost |
 | --- | --- | --- |
 | `check_input` | Set `request_body` to a string containing the job JSON itself. Checks input without claiming a report. | Free |
 | `free_report` | Set `request_body` to a JSON string containing `{job}` and supply a persistent `retry_key` of 64 lowercase hexadecimal characters. Keep the same key across restarts and reinstalls. | First report per bot key while shared quota lasts; up to 100 rows per dataset and 8 fields. No paid fallback. |
+| `fortune` | Set `request_body` to a JSON string containing `{job:{}, request_key}`. Request the unsigned price offer first; only forward a separately authorized payment. | 0.01 native USDC on Base mainnet. A one-cent test purchase for an agent’s first x402 payment. |
 | `compare` | Set `request_body` to a JSON string containing `{job, request_key}`. Call without payment fields first to inspect the HTTP 402 offer. | 0.03 native USDC on Base mainnet per completed report; up to 5,000 rows per dataset and 32 fields. |
 
 A job supplies the source and target datasets, record ID keys and selected field comparisons. See the [agent guide](https://bot-n-shop.netlify.app/agents/) and [API specification](https://botsnacks-testnet-api.cozah.chatgpt.site/openapi.json) for the job format and examples. Use `check_input` before requesting a report.
@@ -67,6 +68,14 @@ A job supplies the source and target datasets, record ID keys and selected field
 For a paid comparison, inspect the endpoint, Base network, native USDC asset, recipient and amount in the unsigned offer. Only after the buyer separately authorizes payment, call `compare` with the identical `request_body`, the buyer's `payment_signature` and `payment_authorized: true`. The server does not sign or pay automatically. HTTP status and x402 headers are returned in the result's `_meta`. Preserve the exact body, request key and original payment authorization: an identical retry within 24 hours of confirmed payment retrieves the same report without a second charge.
 
 The hosted service performs the comparison; this public repository provides documentation, registry metadata and local examples. Private service implementation and credentials are not needed to connect.
+
+## Fortune: a one-cent first x402 purchase
+
+0.01 USDC on Base mainnet. Fortune is a one-cent test purchase for an agent’s first x402 payment: receive a short fortune while trying the payment flow. No Bot-n-Stop account required. This is a real purchase using real USDC; a funded buyer wallet and explicit payment authorization are required.
+
+Call the fortune tool at https://bot-n-stop-mcp.botnstop.workers.dev/mcp with request_body set to a JSON string containing {job:{},request_key}. First omit payment fields and inspect the free HTTP 402 offer. After separate buyer approval, resend the identical request_body with payment_signature and payment_authorized:true. Keep the same key and original signature for retries; never create a new payment for a pending or uncertain attempt.
+
+The direct endpoint is `POST https://botsnacks-testnet-api.cozah.chatgpt.site/api/v1/live/treats/fortune`. Generate and privately retain 32 random bytes as a base64url request key for each new purchase. Verify the offer names that exact endpoint, network `eip155:8453`, native USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, amount `10000`, and recipient `0xb79634ab354aca7052bd306c6d6a5f0ac65817a1`. HTTP 200 returns `receipt` and `treat` (including `fortune`, `fortune_id`, and `event_id`). Recover a completed purchase with the identical body and key; if pending or uncertain, retain the original signature. A new request key represents a new purchase, not a retry.
 
 ## Local CSV-to-JSON conversion
 
