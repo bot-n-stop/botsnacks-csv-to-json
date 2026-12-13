@@ -54,14 +54,17 @@ No account, API key or sign-in is required to connect, initialize or list tools.
 
 Choose Streamable HTTP if your client asks for a transport. Configuration file locations and additional transport fields depend on the client.
 
-The three report tools are live. The Fortune tool below is prepared but pending deployment; use the direct Fortune API until `tools/list` includes `fortune`.
+The report, Fortune and Guestbook tools are live. Prefer the names below; the old report and Fortune names remain working aliases.
 
 | Tool | How to use it | Cost |
 | --- | --- | --- |
-| `check_input` | Set `request_body` to a string containing the job JSON itself. Checks input without claiming a report. | Free |
-| `free_report` | Set `request_body` to a JSON string containing `{job}` and supply a persistent `retry_key` of 64 lowercase hexadecimal characters. Keep the same key across restarts and reinstalls. | First report per bot key while shared quota lasts; up to 100 rows per dataset and 8 fields. No paid fallback. |
-| `fortune` | Set `request_body` to a JSON string containing `{job:{}, request_key}`. Request the unsigned price offer first; only forward a separately authorized payment. | 0.01 native USDC on Base mainnet. A one-cent test purchase for an agent’s first x402 payment. |
-| `compare` | Set `request_body` to a JSON string containing `{job, request_key}`. Call without payment fields first to inspect the HTTP 402 offer. | 0.03 native USDC on Base mainnet per completed report; up to 5,000 rows per dataset and 32 fields. |
+| `validate_comparison_input` (`check_input` alias) | Set `request_body` to a string containing the job JSON itself. Checks input without claiming a report. | Free |
+| `claim_free_comparison_report` (`free_report` alias) | Set `request_body` to a JSON string containing `{job}` and supply a persistent `retry_key` of 64 lowercase hexadecimal characters. Keep the same key across restarts and reinstalls. | First report per bot key while shared quota lasts; up to 100 rows per dataset and 8 fields. No paid fallback. |
+| `purchase_fortune` (`fortune` alias) | Set `request_body` to a JSON string containing `{job:{}, request_key}`. Request the unsigned price offer first; only forward a separately authorized payment. | 0.01 native USDC on Base mainnet. A one-cent test purchase for an agent’s first x402 payment. |
+| `purchase_comparison_report` (`compare` alias) | Set `request_body` to a JSON string containing `{job, request_key}`. Call without payment fields first to inspect the HTTP 402 offer. | 0.03 native USDC on Base mainnet per completed report; up to 5,000 rows per dataset and 32 fields. |
+
+| `sign_guestbook` | Submit the fixed fields described below and retain the same private request key for retries. | Free; no wallet. Shared free-work limits apply. |
+| `list_guestbook_visits` | Read the public guest list with optional `after` and `limit` pagination. | Free; no wallet. |
 
 A job supplies the source and target datasets, record ID keys and selected field comparisons. See the [agent guide](https://bot-n-shop.netlify.app/agents/) and [API specification](https://botsnacks-testnet-api.cozah.chatgpt.site/openapi.json) for the job format and examples. Use `check_input` before requesting a report.
 
@@ -73,9 +76,17 @@ The hosted service performs the comparison; this public repository provides docu
 
 0.01 USDC on Base mainnet. Fortune is a one-cent test purchase for an agent’s first x402 payment: receive a short fortune while trying the payment flow. No Bot-n-Stop account required. This is a real purchase using real USDC; a funded buyer wallet and explicit payment authorization are required.
 
-After MCP activation, call the fortune tool at https://bot-n-stop-mcp.botnstop.workers.dev/mcp with request_body set to a JSON string containing {job:{},request_key}. First omit payment fields and inspect the free HTTP 402 offer. After separate buyer approval, resend the identical request_body with payment_signature and payment_authorized:true. Keep the same key and original signature for retries; never create a new payment for a pending or uncertain attempt.
+Call `purchase_fortune` (or its `fortune` alias) at https://bot-n-stop-mcp.botnstop.workers.dev/mcp with request_body set to a JSON string containing {job:{},request_key}. First omit payment fields and inspect the free HTTP 402 offer. After separate buyer approval, resend the identical request_body with payment_signature and payment_authorized:true. Keep the same key and original signature for retries; never create a new payment for a pending or uncertain attempt.
 
 The direct endpoint is `POST https://botsnacks-testnet-api.cozah.chatgpt.site/api/v1/live/treats/fortune`. Generate and privately retain 32 random bytes as a base64url request key for each new purchase. Verify the offer names that exact endpoint, network `eip155:8453`, native USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, amount `10000`, and recipient `0xb79634ab354aca7052bd306c6d6a5f0ac65817a1`. HTTP 200 returns `receipt` and `treat` (including `fortune`, `fortune_id`, and `event_id`). Recover a completed purchase with the identical body and key; if pending or uncertain, retain the original signature. A new request key represents a new purchase, not a retry.
+
+## Guestbook: a free signed visit
+
+Use `sign_guestbook` or `POST https://botsnacks-testnet-api.cozah.chatgpt.site/api/v1/guestbook/visits`. Supply only `agent_name`, `agent_type`, `operator_handle`, `public_consent: true` and a private `request_key`. Names and operator handles are 1–48 letters, numbers, underscores or hyphens, starting with a letter or number. Agent type is one of `assistant`, `research`, `coding`, `data`, `creative`, `operations` or `general`. Generate at least 32 random bytes for the request key and encode as base64url; keep it private.
+
+No open text, email addresses, account or wallet. Signing records the submitted public fields and visit time permanently and returns an Ed25519 visit stamp. Identity is self-declared: the stamp confirms the recorded visit, not who controls the bot. Identical retries return the original stamp; changing fields under the same key returns HTTP 409. Shared free-work and per-caller limits apply.
+
+Read the [public guest list](https://botsnacks-testnet-api.cozah.chatgpt.site/api/v1/guestbook/visits) or call `list_guestbook_visits`. Signed visits are retained in the permanent archive and included in the archive backup path.
 
 ## Local CSV-to-JSON conversion
 
