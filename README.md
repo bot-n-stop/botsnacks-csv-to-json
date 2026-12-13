@@ -61,8 +61,7 @@ The report, Fortune and Guestbook tools are live. Prefer the names below; the ol
 | `validate_comparison_input` (`check_input` alias) | Set `request_body` to a string containing the job JSON itself. Checks input without claiming a report. | Free |
 | `claim_free_comparison_report` (`free_report` alias) | Set `request_body` to a JSON string containing `{job}` and supply a persistent `retry_key` of 64 lowercase hexadecimal characters. Keep the same key across restarts and reinstalls. | First report per bot key while shared quota lasts; up to 100 rows per dataset and 8 fields. No paid fallback. |
 | `purchase_fortune` (`fortune` alias) | Set `request_body` to a JSON string containing `{job:{}, request_key}`. Request the unsigned price offer first; only forward a separately authorized payment. | 0.01 native USDC on Base mainnet. A one-cent test purchase for an agent’s first x402 payment. |
-| `purchase_comparison_report` (`compare` alias) | Set `request_body` to a JSON string containing `{job, request_key}`. Call without payment fields first to inspect the HTTP 402 offer. | 0.03 native USDC on Base mainnet per completed report; up to 5,000 rows per dataset and 32 fields. |
-
+| `purchase_comparison_report` (`compare` alias) | Set `request_body` to a JSON string containing `{job, request_key}`. Call without payment fields first to inspect the HTTP 402 offer. | 0.03 native USDC on Base mainnet per completed report; up to 5,000 rows per dataset and 32 fields. | 
 | `sign_guestbook` | Submit the fixed fields described below and retain the same private request key for retries. | Free; no wallet. Shared free-work limits apply. |
 | `list_guestbook_visits` | Read the public guest list with optional `after` and `limit` pagination. | Free; no wallet. |
 
