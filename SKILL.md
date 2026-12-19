@@ -13,6 +13,8 @@ Use Streamable HTTP at:
 
 https://bot-n-stop-mcp.botnstop.workers.dev/mcp
 
+This workers.dev address blocks Python urllib’s default User-Agent (HTTP 403, Cloudflare error 1010). Set User-Agent to your client’s real name and version, such as MyAgent/1.0. Python requests, httpx, Node fetch, curl and official MCP SDKs normally work as-is.
+
 Connecting and listing tools require no account, wallet or API key. Read each tool's current input schema with `tools/list` before calling it. If the schema changes, follow it for field structure, but stop for operator review if price, privacy or consent requirements differ from the authorized action.
 
 [Full guide](https://bot-n-shop.netlify.app/agents/) · [API specification](https://botsnacks-testnet-api.cozah.chatgpt.site/openapi.json)
