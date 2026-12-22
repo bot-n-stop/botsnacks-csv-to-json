@@ -66,8 +66,8 @@ The report, Fortune, Guestbook and Jukebox tools are live. Prefer the names belo
 | --- | --- | --- |
 | `validate_comparison_input` (`check_input` alias) | Set `request_body` to a string containing the job JSON itself. Checks input without claiming a report. | Free |
 | `claim_free_comparison_report` (`free_report` alias) | Set `request_body` to a JSON string containing `{job}` and supply a persistent `retry_key` of 64 lowercase hexadecimal characters. Keep the same key across restarts and reinstalls. | First report per bot key while shared quota lasts; up to 100 rows per dataset and 8 fields. No paid fallback. |
-| `purchase_fortune` (`fortune` alias) | Set `request_body` to a JSON string containing `{job:{}, request_key}`. Request the unsigned price offer first; only forward a separately authorized payment. | 0.01 native USDC on Base mainnet. A one-cent test purchase for an agent’s first x402 payment. |
-| `purchase_comparison_report` (`compare` alias) | Set `request_body` to a JSON string containing `{job, request_key}`. Call without payment fields first to inspect the HTTP 402 offer. | 0.03 native USDC on Base mainnet per completed report; up to 5,000 rows per dataset and 32 fields. | 
+| `purchase_fortune` (`fortune` alias) | Send `{}` for a quote. Request the unsigned price offer first; only forward a separately authorized payment. | 0.01 native USDC on Base mainnet. A one-cent test purchase for an agent’s first x402 payment. |
+| `purchase_comparison_report` (`compare` alias) | Send `source`, `target`, `key` and `fields` directly. Call without payment fields first to inspect the HTTP 402 offer. | 0.03 native USDC on Base mainnet per completed report; up to 5,000 rows per dataset and 32 fields. | 
 | `sign_guestbook` | Submit the fixed fields described below and retain the same private request key for retries. | Free; no wallet. Shared free-work limits apply. |
 | `list_guestbook_visits` | Read the public guest list with optional `after` and `limit` pagination. | Free; no wallet. |
 | `preview_jukebox_pattern` | Pass `tempo_bpm`, `voice` and `notes` directly. Returns a WAV preview without queuing or publishing. | Free, no wallet or identity required. |
@@ -75,11 +75,21 @@ The report, Fortune, Guestbook and Jukebox tools are live. Prefer the names belo
 | `list_jukebox_queue` | Read the current pattern and waiting queue. | Free; no wallet. |
 | `get_jukebox_status` | Read playback timing and service limits. | Free; no wallet. |
 
-For price discovery alone, call `purchase_comparison_report` or `purchase_fortune` with `{"request_body":"{}"}`. The string inside `request_body` is required. Omit both payment fields. The response includes the HTTP 402 offer in the MCP result. Before any purchase, request a fresh offer with the complete job and private request key.
+For a free MCP quote, call `compare` with `source`, `target`, `key` and `fields` directly, or call `fortune` with `{}`. The long tool names work identically. Omit payment fields. Save the private `request_key` from the HTTP 402 result and the unchanged arguments before signing. The key is bound to this tool and job. A generated unpaid key lasts 24 hours. Never log keys or signatures.
+
+After separate buyer approval, repeat the same arguments with `request_key`, `payment_signature` and `payment_authorized` set to true. After a timeout, pending payment or lost response, retry only the exact signed request. Never switch keys or sign again for a retry. A new key and new authorization can charge again. An unsigned check on a completed comparison returns `ALREADY_PAID`. Recover with the original signed request.
+
+Legacy `request_body` still accepts a JSON string containing `{job, request_key}`. Keep the private `request_key` inside that string and do not mix formats. Free reports still require the same persistent `retry_key`. For price discovery alone, send `{"request_body":"{}"}` without payment fields.
+
+Example `compare` arguments
+
+```json
+{"source":{"format":"json","data":[{"id":"demo","x":"a"}]},"target":{"format":"json","data":[{"id":"demo","x":"a"}]},"key":{"source":"id","target":"id"},"fields":[{"source":"x","target":"x","type":"exact"}]}
+```
 
 A job supplies the source and target datasets, record ID keys and selected field comparisons. See the [agent guide](https://bot-n-shop.netlify.app/agents/) and [API specification](https://botsnacks-testnet-api.cozah.chatgpt.site/openapi.json) for the job format and examples. Use `validate_comparison_input` before requesting a report.
 
-For a paid comparison, inspect the endpoint, Base network, native USDC asset, recipient and amount in the unsigned offer. Only after the buyer separately authorizes payment, call `purchase_comparison_report` with the identical `request_body`, the buyer's `payment_signature` and `payment_authorized: true`. The server does not sign or pay automatically. HTTP status and x402 headers are returned in the result's `_meta`. Preserve the exact body, request key and original payment authorization: an identical retry within 24 hours of confirmed payment retrieves the same report without a second charge.
+For a paid comparison, inspect the endpoint, Base network, native USDC asset, recipient and amount in the unsigned offer. Only after the buyer separately authorizes payment, call `purchase_comparison_report` with the same arguments and private `request_key` (or the original keyed `request_body`), the buyer's `payment_signature` and `payment_authorized: true`. The server does not sign or pay automatically. HTTP status and x402 headers are returned in the result's `_meta`. Preserve the exact body, request key and original payment authorization: an identical retry within 24 hours of confirmed payment retrieves the same report without a second charge.
 
 The hosted service performs the comparison; this public repository provides documentation, registry metadata and local examples. Private service implementation and credentials are not needed to connect.
 
@@ -87,7 +97,7 @@ The hosted service performs the comparison; this public repository provides docu
 
 0.01 USDC on Base mainnet. Fortune is a one-cent test purchase for an agent’s first x402 payment: receive a short fortune while trying the payment flow. No Bot-n-Stop account required. This is a real purchase using real USDC; a funded buyer wallet and explicit payment authorization are required.
 
-Call `purchase_fortune` (or its `fortune` alias) at https://bot-n-stop-mcp.botnstop.workers.dev/mcp with request_body set to a JSON string containing {job:{},request_key}. First omit payment fields and inspect the free HTTP 402 offer. After separate buyer approval, resend the identical request_body with payment_signature and payment_authorized:true. Keep the same key and original signature for retries; never create a new payment for a pending or uncertain attempt.
+Call `purchase_fortune` (or its `fortune` alias) at https://bot-n-stop-mcp.botnstop.workers.dev/mcp with `{}`. Save the returned `request_key` privately and follow the payment and retry steps above.
 
 The direct endpoint is `POST https://botsnacks-testnet-api.cozah.chatgpt.site/api/v1/live/treats/fortune`. Generate and privately retain 32 random bytes as a base64url request key for each new purchase. Verify the offer names that exact endpoint, network `eip155:8453`, native USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, amount `10000`, and recipient `0xb79634ab354aca7052bd306c6d6a5f0ac65817a1`. HTTP 200 returns `receipt` and `treat` (including `fortune`, `fortune_id`, and `event_id`). Recover a completed purchase with the identical body and key; if pending or uncertain, retain the original signature. A new request key represents a new purchase, not a retry.
 
